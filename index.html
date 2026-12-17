@@ -1,0 +1,193 @@
+<title>The Bitcoin White Paper</title>
+<meta name="claude:search" content="A demo page where you mine blocks to unlock layman's-terms sections of the Bitcoin white paper. Editing a mined block breaks the chain until you mine it again. Styled like a orange-on-black DOS terminal.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+/* DOS terminal: one column of command windows, committed single dark look */
+:root{--bg:#000;--card:#110c08;--fg:#ff8c1a;--mute:#d97a1f;--line:#a85a0c;--ok:#ffc078;--bad:#ff5555;color-scheme:dark}
+body{background:var(--bg) repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,140,26,.06) 2px 3px);color:var(--fg);font:18px/1.45 "VT323","Courier New",monospace;text-shadow:0 0 4px rgba(255,140,26,.5);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:0 auto;padding-block:32px}
+h1{font-weight:400;font-size:clamp(2.2rem,9vw,3.4rem);line-height:1;margin:0 0 12px;text-transform:uppercase}
+h1::before{content:"C:\\SATOSHI>";display:block;font-size:20px;text-transform:none;color:var(--mute)}
+h1::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){h1::after{animation:none}}
+h2{margin:-16px -16px 12px;padding:4px 12px;font-weight:400;font-size:21px;background:var(--mute);color:#000;text-shadow:none;text-transform:uppercase}
+.ok h2{background:var(--ok)}.bad h2{background:var(--bad)}
+p{margin:10px 0}
+.mono,.data{font-size:16px}
+.mute{color:var(--mute)}
+.block{background:var(--card);border:4px double var(--line);padding:16px;min-width:0}
+.block.ok{border-color:var(--ok)}.block.bad{border-color:var(--bad)}
+.data{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:12px 0;word-break:break-all}
+.data span:nth-child(odd){color:var(--mute);text-transform:uppercase}
+.ok .status{color:var(--ok)}.bad .status{color:var(--bad)}
+.status::before{content:"> "}
+button{font:20px "VT323","Courier New",monospace;text-transform:uppercase;background:var(--bg);color:var(--fg);border:2px solid var(--fg);padding:6px 16px;cursor:pointer}
+button::before{content:"[ "}button::after{content:" ]"}
+button:hover:not(:disabled){background:var(--fg);color:#000;text-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+textarea{overflow:hidden;width:100%;box-sizing:border-box;font:inherit;color:inherit;text-shadow:inherit;background:transparent;border:1px dashed var(--line);padding:10px;resize:vertical}
+:focus-visible{outline:2px dashed var(--fg);outline-offset:3px}
+.link{width:4px;height:32px;border-inline:1px solid var(--line);margin:0 auto}
+a{color:var(--fg)}
+footer{margin-top:40px}
+.donate{margin-top:40px}
+.qrwrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.qrwrap>*{min-width:0}
+#qr{line-height:0;width:148px;max-width:100%}
+#qr svg{display:block;max-width:100%;height:auto}
+.addr{flex:1 1 220px}
+.egg{border:1px dashed var(--fg);padding:8px 12px;margin:12px 0}
+.term{white-space:pre-line;min-height:5.2em;margin:4px 0 12px}
+.headline{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px;border-left:4px solid var(--line);padding:4px 12px;margin:12px 0;word-break:break-word;color:var(--ok)}
+.cert{border:4px double var(--fg);padding:16px;margin:18px 0 4px}
+.cert .big{font-size:clamp(1.6rem,7vw,2.2rem);line-height:1.1;text-transform:uppercase;text-align:center;margin-bottom:8px}
+.finale{margin-top:40px}
+</style>
+<main>
+<h1>The Bitcoin White Paper</h1>
+<p>Mine a block to unlock it. Change the data in one and the chain becomes invalid. Each block takes a few seconds.</p>
+<p class="mute">The whole paper in twelve blocks, retold in layman's terms. <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">Read the original paper</a></p>
+<p class="data" id="prog" style="display:block" aria-live="polite">0 of 12 blocks mined</p>
+<div id="days"></div>
+<p id="egg" class="egg" role="status" hidden></p>
+<div id="chain"></div>
+<section class="block finale" id="finale" hidden>
+<h2>Chain complete</h2>
+<div class="term" id="term" aria-live="polite"></div>
+<div id="reveal" hidden>
+<p class="mono mute">UNLOCKED: BLOCK 0, THE GENESIS BLOCK</p>
+<p>On 3 January 2009 Satoshi mined the very first Bitcoin block. Tucked inside it was a newspaper headline from that day:</p>
+<p class="headline">"The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"</p>
+<p>It shows the block cannot have been made before that date. Many people read it as a comment on the banking system Bitcoin was built to do without.</p>
+<div class="cert"><div class="big">Proof of reading</div>
+<p>This reader mined all 12 blocks of the Bitcoin white paper on <span id="cDate"></span>.</p>
+<div class="data"><span>final hash</span><span id="cHash"></span><span>guesses</span><span id="cTries"></span></div>
+<p class="mute">That is how many guesses you made. The real network makes billions of times that every second.</p>
+</div>
+</div></section>
+<section class="block donate"><h2>Support this site</h2>
+<p>This is a free public service for Bitcoiners. If it helped you, a donation is welcome but never expected.</p>
+<div class="qrwrap"><div id="qr" role="img" aria-label="QR code for the donation address"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="148" height="148" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM32 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM24 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM5 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM31 15h1v1h-1zM32 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM27 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM19 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM32 19h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM4 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM28 22h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM32 23h1v1h-1zM5 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM30 24h1v1h-1zM32 24h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM27 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM31 32h1v1h-1z" fill="#000"/></svg></div>
+<div class="addr"><p class="mono mute">Bitcoin address</p><p id="addr" class="data" style="display:block;user-select:all">bc1qg4tyklh62x2hsgrflrc3rpgpvxh0xzw37t6h0h</p><button id="copy" type="button">Copy address</button> <span id="copied" class="mono" aria-live="polite"></span></div></div></section>
+<footer class="mute">An independent page for educational purposes, made as a tribute to Bitcoin. Not affiliated with bitcoin.org or Satoshi Nakamoto.</footer>
+</main>
+<script>
+const Z='000', GEN='0'.repeat(64);
+const B=[
+{title:"The big idea",text:"You should be able to send money online straight to another person, with no bank in the middle. Banks work, but they have to be trusted, they can reverse payments, and every payment costs them something to process. The hard part of digital cash is stopping someone spending the same coin twice. This paper offers a way to do it with no trusted middleman: a shared public record that would take enormous computing work to rewrite."},
+{title:"What a coin is",text:"A coin is a chain of digital signatures. To pay someone, the owner signs the coin over to them. That proves who passed it on, but not that they never paid someone else first. A bank normally settles that by being the single referee. Here, every payment is announced publicly, and the network agrees which payment came first."},
+{title:"The timestamp",text:"Think of a newspaper printed with today's date. Payments are bundled into a block, and the block gets a timestamp that proves the payments existed at that moment. Each new timestamp also contains the one before it, so the blocks form a chain. Changing an old block would mean redoing every block built on top of it."},
+{title:"Proof of work",text:"To add a block, computers must guess a number over and over until the block's fingerprint (its hash) starts with a run of zeros. Finding that number takes real effort, but anyone can check it instantly. That is what you just did when you mined. The longest chain is the one with the most effort behind it, so it wins. The difficulty adjusts so that, in practice, a block turns up about every ten minutes."},
+{title:"The network",text:"The system runs on ordinary computers that anyone can join. New payments are sent to everyone. Each computer bundles the payments it has heard of into a block and starts guessing. The first to succeed shares the block. Others accept it only if its payments are valid and not already spent, then start work on the next block. If two blocks appear at once, computers work on the first they heard about, and the tie breaks when one chain gets longer. Computers can leave and rejoin and just copy the longest chain."},
+{title:"The reward",text:"The first payment in each block creates brand new coins for whoever found the block. That is how coins enter the world with no central bank, and why miners spend money on electricity. Once all the coins exist, fees on payments can pay for the work instead. The reward also keeps people honest. Someone with huge computing power would earn more by playing fair than by attacking the system and wrecking the value of their own coins."},
+{title:"Saving space",text:"Once a payment is buried under enough blocks, the full details of old spent payments are no longer needed. They can be thrown away, leaving just a short summary fingerprint of them (a Merkle tree) so the block is still valid. Block headers are tiny, only about 80 bytes. At one block every ten minutes, that comes to around 4 MB a year, which the paper points out even a basic computer can store."},
+{title:"Light wallets",text:"You don't have to keep the whole chain to check a payment. You can keep only the block headers and ask the network for proof that your payment sits inside a particular block. Once enough blocks have been added on top, you can be confident it's settled. The catch is that this relies on honest computers outnumbering any attacker. Businesses that take lots of payments may still want to run their own full copy."},
+{title:"Change and combining",text:"Coins aren't handled one by one. A payment can pull in one big earlier amount or combine several small ones, and it sends out at most two amounts: one to the person you're paying and one back to yourself as change. It works like paying with a \u00a320 note and getting change, so value can be split and combined without a separate coin for every small amount."},
+{title:"Privacy",text:"Banks protect privacy by keeping your records away from everyone else. Here every payment is public, so privacy comes from keeping names out of it. It's like a stock exchange tape that shows trades but not who made them. Using a fresh key for each payment stops them being easily linked to one owner. Some links can't be avoided, such as when several amounts are combined in one payment."},
+{title:"The attacker's maths",text:"Could an attacker rewrite history by secretly building a faster chain? The paper works out the odds, and they fall off very quickly with every block the recipient waits. If the attacker controls 10 percent of the computing power, waiting 5 blocks cuts their chance to about one in a thousand. With 30 percent, waiting 24 blocks gets you to the same level. This is why merchants wait for a few confirmations."},
+{title:"The conclusion",text:"The paper describes a system for electronic payments that needs no trust in a middleman. It starts with signed coins for ownership, adds proof of work to settle the order of payments and stop double spending, and runs on an open network with very little structure. Computers vote with their computing power, accepting a block by building on it. Any rules and incentives that are needed can be enforced through that same agreement."}];
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const hashOf=(i,n=B[i].nonce,prev=B[i].prev)=>sha(i+'|'+prev+'|'+B[i].text+'|'+n);
+const chain=document.getElementById('chain');
+const fit=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
+B.forEach((b,i)=>{
+ const el=document.createElement('div');
+ el.innerHTML=(i?'<div class="link"></div>':'')+`<section class="block"><h2>Block ${i+1}: ${b.title}</h2>
+ <div class="data"><span>previous</span><span class="p">waiting</span><span>nonce</span><span class="n">0</span><span>hash</span><span class="h">not mined yet</span></div>
+ <p class="status" aria-live="polite">Locked</p><div class="body" hidden><textarea rows="7" id="t${i}" aria-label="Text of block ${i+1}. Edit it to test the chain."></textarea><p class="mute mono">In real Bitcoin a block holds transactions. Here it holds this text. Edit it and this block, and every block after it, becomes invalid.</p></div>
+ <button>Mine block ${i+1}</button></section>`;
+ chain.appendChild(el);
+ const q=s=>el.querySelector(s);
+ b.ui={box:q('section'),p:q('.p'),n:q('.n'),h:q('.h'),s:q('.status'),body:q('.body'),t:q('textarea'),btn:q('button')};
+ b.ui.t.value=b.text;
+ b.ui.t.addEventListener('input',()=>{b.text=b.ui.t.value;fit(b.ui.t);check()});
+ b.ui.btn.addEventListener('click',()=>mine(i));
+});
+let busy=false, run=0, tried=0, seen=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function mine(i){
+ const b=B[i];busy=true;B.forEach(x=>{x.ui.btn.disabled=true;x.ui.t.readOnly=true});
+ const prev=i?B[i-1].hash:GEN;b.ui.p.textContent=prev;b.ui.s.textContent='Mining: looking for a hash that starts '+Z;
+ let n=0,h;
+ for(;;){h=await hashOf(i,n,prev);if(h.startsWith(Z))break;n++;
+  if(n%17===0){b.ui.n.textContent=n;b.ui.h.textContent=h;await new Promise(requestAnimationFrame)}}
+ tried+=n+1;b.prev=prev;b.nonce=n;b.mined=true;busy=false;B.forEach(x=>x.ui.t.readOnly=false);await check();
+}
+async function check(){
+ const me=++run;let prevHash=GEN,prevOk=true,good=0;
+ for(let i=0;i<B.length;i++){
+  const b=B[i],u=b.ui;
+  if(!b.mined){u.btn.disabled=busy||!prevOk;u.s.textContent=prevOk?'Locked. Mine it to read.':'Locked. Fix the block above first.';prevOk=false;continue}
+  const h=await hashOf(i);if(me!==run)return;
+  b.hash=h;const linked=b.prev===prevHash,ok=prevOk&&linked&&h.startsWith(Z);
+  u.body.hidden=false;fit(u.t);u.p.textContent=b.prev;u.n.textContent=b.nonce;u.h.textContent=h;
+  u.box.className='block '+(ok?'ok':'bad');
+  u.s.textContent=ok?'Valid. Sealed into the chain.':!prevOk||!linked?'Invalid: an earlier block was changed.':'Invalid: the data in this block changed, so its seal no longer fits.';
+  u.btn.textContent='Mine again';u.btn.hidden=ok;u.btn.disabled=busy||!prevOk;
+  prevHash=h;prevOk=ok;if(ok)good++;
+ }
+ document.getElementById('prog').textContent=good+' of '+B.length+' blocks mined'+(good===B.length?'. You have read the whole paper.':'');
+ if(good===B.length)finish();else fin.hidden=true;
+}
+const fin=document.getElementById('finale'),term=document.getElementById('term'),reveal=document.getElementById('reveal');
+const lines=["> verifying chain... all "+B.length+" blocks valid","> ACCESS GRANTED","> no middleman required"];
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function typeLines(){
+ term.textContent='';
+ for(const l of lines){
+  if(reduce){term.textContent+=l+"\n";continue}
+  for(const ch of l){term.textContent+=ch;await pause(18)}
+  term.textContent+="\n";await pause(250);
+ }
+ reveal.hidden=false;
+}
+function finish(){
+ const hash=B[B.length-1].hash;
+ document.getElementById('cHash').textContent=hash;
+ document.getElementById('cTries').textContent=tried.toLocaleString('en-GB');
+ document.getElementById('cDate').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+ if(!fin.hidden)return;
+ fin.hidden=false;
+ if(seen){term.textContent=lines.join("\n");reveal.hidden=false;return}
+ seen=true;reveal.hidden=true;
+ fin.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+ typeLines();
+}
+if(window.crypto&&crypto.subtle)check();else{document.getElementById('prog').textContent='Mining needs a secure (https) connection. Open this page over https.';B.forEach(x=>x.ui.btn.disabled=true)}
+const egg=document.getElementById('egg');let eggTimer=0,clicks=0,buf='';
+function showEgg(t){egg.textContent=t;egg.hidden=false;clearTimeout(eggTimer);eggTimer=setTimeout(()=>{egg.hidden=true},10000)}
+document.querySelector('h1').addEventListener('click',()=>{clicks++;if(clicks>=21){clicks=0;showEgg("21,000,000. That is the most bitcoin there will ever be.")}});
+addEventListener('keydown',e=>{
+ if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)||e.key.length!==1||e.ctrlKey||e.metaKey||e.altKey)return;
+ buf=(buf+e.key.toLowerCase()).slice(-7);
+ if(buf==='satoshi'){buf='';showEgg("\"The root problem with conventional currency is all the trust that's required to make it work.\" Satoshi Nakamoto, February 2009")}
+});
+const DAYS=[
+[1,3,"Genesis Block Day","On 3 January 2009 Satoshi mined the first Bitcoin block, and the network began."],
+[1,9,"Software Release Day","On 9 January 2009 the first version of the Bitcoin software was released for anyone to run."],
+[1,11,"Running Bitcoin Day","On 11 January 2009 early developer Hal Finney posted just two words: Running bitcoin."],
+[1,12,"First Payment Day","On 12 January 2009 Satoshi sent 10 bitcoin to Hal Finney, the first payment between two people."],
+[4,20,"Fourth Halving Day","On 20 April 2024 (UTC) the mining reward was cut from 6.25 to 3.125 bitcoin."],
+[5,11,"Third Halving Day","On 11 May 2020 the mining reward was cut from 12.5 to 6.25 bitcoin."],
+[5,22,"Pizza Day","On 22 May 2010 a programmer paid 10,000 bitcoin for two pizzas."],
+[7,9,"Second Halving Day","On 9 July 2016 the mining reward was cut from 25 to 12.5 bitcoin."],
+[8,15,"Overflow Day","On 15 August 2010 a bug briefly created 184 billion bitcoin in one block. It was spotted within hours and fixed."],
+[8,18,"Bitcoin.org Day","The bitcoin.org domain was registered on 18 August 2008, a couple of months before the paper appeared."],
+[10,31,"White Paper Day","On 31 October 2008 Satoshi shared the nine-page white paper, the one this page retells, with a cryptography mailing list."],
+[11,28,"First Halving Day","On 28 November 2012 the mining reward was cut from 50 to 25 bitcoin."]];
+function showDays(d){
+ const box=document.getElementById('days');box.textContent='';
+ DAYS.filter(x=>x[0]===d.getMonth()+1&&x[1]===d.getDate()).forEach(x=>{
+  const p=document.createElement('p');p.className='egg';
+  const b=document.createElement('strong');b.textContent='Today is '+x[2]+'. ';
+  p.appendChild(b);p.appendChild(document.createTextNode(x[3]));box.appendChild(p);
+ });
+}
+showDays(new Date());
+try{console.log("%cDon't trust. Verify.","color:#ff8c1a;font:bold 18px monospace");console.log("Nine pages that started it all: https://bitcoin.org/bitcoin.pdf")}catch(e){}
+addEventListener('resize',()=>B.forEach(x=>{if(!x.ui.body.hidden)fit(x.ui.t)}));
+document.getElementById('copy').addEventListener('click',async()=>{const t=document.getElementById('addr'),o=document.getElementById('copied');
+ try{await navigator.clipboard.writeText(t.textContent);o.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(t);const g=getSelection();g.removeAllRanges();g.addRange(r);o.textContent='Selected, press copy'}});
+</script>
